@@ -1,65 +1,125 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import { useUser } from '@/context/UserContext';
+import { BalanceCards } from '@/components/BalanceCards';
+import { LeaveBalances, LeaveApplication, AppConfig } from '@/lib/types';
+import { leaveTypeColors, statusColors } from '@/lib/utils';
+import Link from 'next/link';
+
+export default function Dashboard() {
+  const { currentUser } = useUser();
+  const [balances, setBalances] = useState<LeaveBalances | null>(null);
+  const [recentLeaves, setRecentLeaves] = useState<LeaveApplication[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [config, setConfig] = useState<AppConfig | null>(null);
+
+  useEffect(() => {
+    if (!currentUser) return;
+
+    fetch(`/api/balances?employeeId=${currentUser.id}`)
+      .then((r) => r.json())
+      .then(setBalances);
+
+    fetch(`/api/leaves?employeeId=${currentUser.id}`)
+      .then((r) => r.json())
+      .then((leaves: LeaveApplication[]) => setRecentLeaves(leaves.slice(0, 5)));
+
+    fetch('/api/config')
+      .then((r) => r.json())
+      .then(setConfig);
+
+    if (currentUser.role !== 'employee') {
+      fetch(`/api/leaves?managerId=${currentUser.id}&status=pending`)
+        .then((r) => r.json())
+        .then((leaves: LeaveApplication[]) => setPendingCount(leaves.length));
+    }
+  }, [currentUser]);
+
+  if (!currentUser) return null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            Hello, {currentUser.name.split(' ')[0]}!
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-gray-500 text-sm">
+            {currentUser.department} &middot; {currentUser.role}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <Link
+          href="/apply"
+          className="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+        >
+          + Apply Leave
+        </Link>
+      </div>
+
+      {/* Balance Cards */}
+      <div>
+        <h2 className="text-lg font-semibold text-gray-700 mb-3">Leave Balances</h2>
+        <BalanceCards balances={balances} config={config} />
+      </div>
+
+      {/* Pending Approvals Banner */}
+      {currentUser.role !== 'employee' && pendingCount > 0 && (
+        <Link
+          href="/approvals"
+          className="block bg-yellow-50 border border-yellow-200 rounded-lg p-4 hover:bg-yellow-100 transition-colors"
+        >
+          <span className="text-yellow-800 font-medium">
+            You have {pendingCount} pending leave request{pendingCount > 1 ? 's' : ''} to review
+          </span>
+        </Link>
+      )}
+
+      {/* Recent Applications */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-gray-700">Recent Applications</h2>
+          <Link href="/my-leaves" className="text-sm text-indigo-600 hover:underline">
+            View all
+          </Link>
         </div>
-      </main>
+        {recentLeaves.length === 0 ? (
+          <p className="text-gray-400 text-sm">No leave applications yet.</p>
+        ) : (
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Type</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Dates</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Days</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {recentLeaves.map((leave) => (
+                  <tr key={leave.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${leaveTypeColors[leave.type]}`}>
+                        {leave.type.toUpperCase()}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {leave.startDate} to {leave.endDate}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{leave.days}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[leave.status]}`}>
+                        {leave.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

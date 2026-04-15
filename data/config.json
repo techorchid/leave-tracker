@@ -1,0 +1,46 @@
+{
+  "leaveTypes": {
+    "earned": {
+      "label": "Earned Leave",
+      "monthlyCredit": 1.25,
+      "maxAccumulation": 30,
+      "carryForward": true
+    },
+    "casual": {
+      "label": "Casual Leave",
+      "monthlyCredit": 1,
+      "maxAccumulation": 12,
+      "carryForward": false
+    },
+    "sick": {
+      "label": "Sick Leave",
+      "monthlyCredit": 0.5,
+      "maxAccumulation": 6,
+      "carryForward": false
+    },
+    "lwp": {
+      "label": "Leave Without Pay",
+      "monthlyCredit": 0,
+      "maxAccumulation": null,
+      "carryForward": false
+    },
+    "maternity": {
+      "label": "Maternity Leave",
+      "monthlyCredit": 0,
+      "totalDays": 182,
+      "maxAccumulation": 182,
+      "carryForward": false,
+      "oneTime": true
+    },
+    "paternity": {
+      "label": "Paternity Leave",
+      "monthlyCredit": 0,
+      "totalDays": 15,
+      "maxAccumulation": 15,
+      "carryForward": false,
+      "oneTime": true
+    }
+  },
+  "workingDays": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+  "holidays": []
+}

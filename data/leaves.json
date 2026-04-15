@@ -1,0 +1,30 @@
+[
+  {
+    "id": "LV-20260415-MKFV",
+    "employeeId": "EMP-BX6F",
+    "type": "paternity",
+    "startDate": "2026-04-16",
+    "endDate": "2026-04-16",
+    "days": 1,
+    "reason": "test",
+    "status": "approved",
+    "appliedOn": "2026-04-15T08:39:12.069Z",
+    "reviewedBy": "EMP-OULZ",
+    "reviewedOn": "2026-04-15T08:40:47.739Z",
+    "reviewNote": null
+  },
+  {
+    "id": "LV-20260415-EB1G",
+    "employeeId": "EMP-BX6F",
+    "type": "paternity",
+    "startDate": "2026-04-17",
+    "endDate": "2026-04-17",
+    "days": 1,
+    "reason": "asdasd",
+    "status": "rejected",
+    "appliedOn": "2026-04-15T08:40:10.665Z",
+    "reviewedBy": "EMP-OULZ",
+    "reviewedOn": "2026-04-15T08:40:48.816Z",
+    "reviewNote": null
+  }
+]

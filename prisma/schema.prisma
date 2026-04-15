@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Employee {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  password    String
+  department  String
+  managerId   String?
+  joiningDate DateTime
+  role        String   @default("employee") // employee, manager, admin
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  manager        Employee?  @relation("ManagerRelation", fields: [managerId], references: [id])
+  reports        Employee[] @relation("ManagerRelation")
+  leaves         Leave[]    @relation("EmployeeLeaves")
+  reviewedLeaves Leave[]    @relation("ReviewedLeaves")
+  balances       Balance[]
+}
+
+model Leave {
+  id          String    @id @default(cuid())
+  employeeId  String
+  type        String    // earned, casual, sick, lwp, maternity, paternity
+  startDate   DateTime
+  endDate     DateTime
+  days        Float
+  reason      String
+  status      String    @default("pending") // pending, approved, rejected, cancelled
+  appliedOn   DateTime  @default(now())
+  reviewedBy  String?
+  reviewedOn  DateTime?
+  reviewNote  String?
+
+  employee Employee  @relation("EmployeeLeaves", fields: [employeeId], references: [id])
+  reviewer Employee? @relation("ReviewedLeaves", fields: [reviewedBy], references: [id])
+}
+
+model Balance {
+  id         String @id @default(cuid())
+  employeeId String
+  year       Int
+  earned     Float  @default(0)
+  casual     Float  @default(0)
+  sick       Float  @default(0)
+  maternity  Float  @default(0)
+  paternity  Float  @default(0)
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, year])
+}
+
+model Config {
+  id    String @id @default("default")
+  data  Json
+}

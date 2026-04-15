@@ -1,0 +1,24 @@
+[
+  {
+    "id": "EMP-OULZ",
+    "name": "Abhinav Syal",
+    "email": "aa@aa.com",
+    "password": "admin123",
+    "department": "IT",
+    "managerId": null,
+    "joiningDate": "2026-04-14",
+    "role": "manager",
+    "isActive": true
+  },
+  {
+    "id": "EMP-BX6F",
+    "name": "Test",
+    "email": "Test@test.com",
+    "password": "test123",
+    "department": "IT",
+    "managerId": "EMP-OULZ",
+    "joiningDate": "2026-04-16",
+    "role": "employee",
+    "isActive": true
+  }
+]

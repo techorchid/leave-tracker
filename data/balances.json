@@ -1,0 +1,20 @@
+{
+  "EMP-OULZ": {
+    "2026": {
+      "earned": 0.71,
+      "casual": 0.57,
+      "sick": 0.28,
+      "maternity": 182,
+      "paternity": 15
+    }
+  },
+  "EMP-BX6F": {
+    "2026": {
+      "earned": 0.63,
+      "casual": 0.5,
+      "sick": 0.25,
+      "maternity": 182,
+      "paternity": 14
+    }
+  }
+}
